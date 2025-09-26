@@ -105,18 +105,18 @@ export const getWork = async (req: Request, res: Response, next: any) => {
 
         if (!work) return res.status(404).json({ error: "Work not found" })
 
-        const client = await Client.findById(work.clientId)
-            .select({ name: 1, phone: 1 })
+        const client = await Client
+            .findById(work.clientId)
             .lean()
             .exec()
 
-        const payments = await Payment.find({ workId: work._id })
-            .select({ amount: 1, date: 1 })
+        const payments = await Payment
+            .find({ workId: work._id })
             .lean()
             .exec()
 
-        const workDates = await WorkDates.findOne({ workId: work._id })
-            .select({ deadline: 1, chosenDates: 1 })
+        const workDates = await WorkDates
+            .findOne({ workId: work._id })
             .lean()
             .exec()
 
