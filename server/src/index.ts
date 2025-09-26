@@ -2,7 +2,7 @@ import express, { Express, Request, Response, NextFunction } from "express"
 import dotenv from "dotenv"
 import cors from "cors"
 import connectDB from "./config/db"
-import userRoutes from "./routes/userRoutes"
+import routes from "./routes"
 
 dotenv.config()
 connectDB()
@@ -16,7 +16,7 @@ app.get("/", (req: Request, res: Response) => {
 	res.send("Welcome to workmate")
 })
 
-app.use("/api/users", userRoutes)
+app.use("/api", routes)
 
 // global error handler
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
