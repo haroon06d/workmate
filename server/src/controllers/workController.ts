@@ -1,7 +1,8 @@
 import { Request, Response } from "express"
 import { Client } from "../models/client"
 import { Work } from "../models/work"
-import { Types } from "mongoose"
+import { Payment } from "../models/payment"
+import { WorkDates } from "../models/date"
 
 // Check client
 export const checkClient = async (req: Request, res: Response, next: any) => {
@@ -24,11 +25,18 @@ export const checkClient = async (req: Request, res: Response, next: any) => {
 // Create work
 export const createWork = async (req: Request, res: Response, next: any) => {
     try {
-        const { businessId, clientId, name, phone, description, estimatedPayment, status } = req.body
-
-        if (!businessId || (!clientId && (!name || !phone)) || !description || estimatedPayment === undefined) {
-            return res.status(400).json({ error: "Missing required fields" })
-        }
+        const {
+            businessId,
+            clientId,
+            name,
+            phone,
+            description,
+            estimatedPayment,
+            status,
+            amount,
+            deadline,
+            chosenDates
+        } = req.body
 
         let finalClientId = clientId
 
@@ -45,8 +53,34 @@ export const createWork = async (req: Request, res: Response, next: any) => {
             estimatedPayment,
             status
         })
-
         await newWork.save()
+
+        if (amount !== undefined) {
+            if (Array.isArray(amount)) {
+                for (const amt of amount) {
+                    const payment = new Payment({
+                        workId: newWork._id,
+                        amount: amt
+                    })
+                    await payment.save()
+                }
+            } else {
+                const payment = new Payment({
+                    workId: newWork._id,
+                    amount
+                })
+                await payment.save()
+            }
+        }
+
+        if (deadline || (chosenDates && chosenDates.length > 0)) {
+            const workDates = new WorkDates({
+                workId: newWork._id,
+                deadline,
+                chosenDates
+            })
+            await workDates.save()
+        }
 
         return res.status(201).json({ message: "Work created successfully" })
 
