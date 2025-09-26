@@ -9,7 +9,10 @@ export const checkClient = async (req: Request, res: Response, next: any) => {
     try {
         const { businessId, phone } = req.body
 
-        const client = await Client.findOne({ businessId, phone })
+        const client = await Client
+            .findOne({ businessId, phone })
+            .lean()
+            .exec()
 
         if (!client) {
             return res.status(404).json({ message: "Client not found" })

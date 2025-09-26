@@ -21,7 +21,11 @@ export const getUser = async (req: Request, res: Response, next: any) => {
         const { phone } = req.query
         if (!phone) return res.status(400).json({ error: "Phone number is required" })
 
-        const user = await User.findOne({ phone })
+        const user = await User
+            .findOne({ phone })
+            .lean()
+            .exec()
+
         if (!user) return res.status(404).json({ error: "User not found" })
 
         return res.status(200).json({ user })
@@ -37,11 +41,13 @@ export const updateUser = async (req: Request, res: Response, next: any) => {
         const { id } = req.params
         const { name, phone } = req.body
 
-        await User.findByIdAndUpdate(
-            id,
-            { name, phone },
-            { new: true, select: "_id " }
-        )
+        await User
+            .findByIdAndUpdate(
+                id,
+                { name, phone },
+                { new: true, select: "_id " })
+            .lean()
+            .exec()
 
         return res.status(200).json({ message: "User updated successfully" })
 
