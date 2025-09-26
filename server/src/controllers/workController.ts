@@ -159,3 +159,56 @@ export const deleteWork = async (req: Request, res: Response, next: any) => {
         next(err)
     }
 }
+
+export const getPendingPaymentWorks = async (req: Request, res: Response, next: any) => {
+    try {
+        const paymentPendingWorks = await Work.aggregate([
+            { $match: { status: "completed" } },
+            {
+                $lookup: {
+                    from: "payments",
+                    localField: "_id",
+                    foreignField: "workId",
+                    as: "payments"
+                }
+            },
+            {
+                $addFields: {
+                    pendingAmount: {
+                        $subtract: ["$estimatedPayment", { $sum: "$payments.amount" }]
+                    }
+                }
+            },
+            {
+                $match: {
+                    $expr: { $gt: ["$pendingAmount", 0] }
+                }
+            },
+            {
+                $lookup: {
+                    from: "clients",
+                    localField: "clientId",
+                    foreignField: "_id",
+                    as: "client"
+                }
+            },
+            { $unwind: "$client" },
+            {
+                $project: {
+                    _id: 0,
+                    clientName: "$client.name",
+                    clientPhone: "$client.phone",
+                    description: 1,
+                    status: 1,
+                    estimatedPayment: 1,
+                    pendingAmount: 1
+                }
+            }
+        ])
+
+        return res.status(200).json(paymentPendingWorks)
+
+    } catch (err: any) {
+        next(err)
+    }
+}
