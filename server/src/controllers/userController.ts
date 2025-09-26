@@ -45,7 +45,7 @@ export const updateUser = async (req: Request, res: Response, next: any) => {
             .findByIdAndUpdate(
                 id,
                 { name, phone },
-                { new: true, select: "_id " })
+                { new: true, select: { _id: 1 } })
             .lean()
             .exec()
 

@@ -54,7 +54,7 @@ export const updateBusiness = async (req: Request, res: Response, next: any) => 
             .findByIdAndUpdate(
                 id,
                 { name, gstNumber, address },
-                { new: true, select: "_id" })
+                { new: true, select: { _id: 1 } })
             .lean()
             .exec()
 
