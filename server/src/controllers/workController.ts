@@ -131,3 +131,31 @@ export const getWork = async (req: Request, res: Response, next: any) => {
         next(err)
     }
 }
+
+// Delete work
+export const deleteWork = async (req: Request, res: Response, next: any) => {
+    try {
+        const { id } = req.params
+        if (!id) return res.status(400).json({ error: "workId is required" })
+
+        await Work
+            .findByIdAndDelete(id)
+            .lean()
+            .exec()
+
+        await Payment
+            .deleteMany({ workId: id })
+            .lean()
+            .exec()
+
+        await WorkDates
+            .deleteOne({ workId: id })
+            .lean()
+            .exec()
+
+        return res.status(200).json({ message: "Work and related records deleted successfully" })
+
+    } catch (err: any) {
+        next(err)
+    }
+}
