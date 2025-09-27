@@ -292,3 +292,49 @@ export const getAllWorks = async (req: Request, res: Response, next: any) => {
         next(err)
     }
 }
+
+// Get works by client name or phone
+export const getWorksByClient = async (req: Request, res: Response, next: any) => {
+    try {
+        const { query } = req.query
+        if (!query) {
+            return res.status(400).json({ error: "name or phone is required " })
+        }
+
+        let match: any = {}
+
+        if (/^\d+$/.test(String(query))) {
+            match.phone = { $regex: query }
+        } else {
+            match.name = { $regex: query, $options: "i" }
+        }
+
+        const clients = await Client.aggregate([
+            { $match: match },
+            {
+                $lookup: {
+                    from: "works",
+                    localField: "_id",
+                    foreignField: "clientId",
+                    as: "works"
+                }
+            },
+            {
+                $project: {
+                    name: 1,
+                    phone: 1,
+                    works: {
+                        description: 1,
+                        status: 1,
+                        estimatedPayment: 1
+                    }
+                }
+            }
+        ])
+
+        return res.status(200).json(clients)
+
+    } catch (err: any) {
+        next(err)
+    }
+}

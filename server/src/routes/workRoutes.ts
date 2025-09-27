@@ -11,5 +11,6 @@ router.delete("/work/:id", workController.deleteWork)
 
 router.get("/works", workController.getAllWorks)
 router.get("/works/pending-payments", workController.getPendingPaymentWorks)
+router.get("/works/by-client", workController.getWorksByClient)
 
 export default router
