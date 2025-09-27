@@ -160,6 +160,7 @@ export const deleteWork = async (req: Request, res: Response, next: any) => {
     }
 }
 
+// Get completed works with pending payments
 export const getPendingPaymentWorks = async (req: Request, res: Response, next: any) => {
     try {
         const paymentPendingWorks = await Work.aggregate([
@@ -207,6 +208,85 @@ export const getPendingPaymentWorks = async (req: Request, res: Response, next: 
         ])
 
         return res.status(200).json(paymentPendingWorks)
+
+    } catch (err: any) {
+        next(err)
+    }
+}
+
+// Get all works
+export const getAllWorks = async (req: Request, res: Response, next: any) => {
+    try {
+        const { status, paymentState } = req.query
+        const pipeline: any[] = []
+
+        if (status) {
+            pipeline.push({ $match: { status } })
+        }
+
+        if (paymentState) {
+            pipeline.push({
+                $lookup: {
+                    from: "payments",
+                    localField: "_id",
+                    foreignField: "workId",
+                    as: "payments"
+                }
+            })
+            pipeline.push({
+                $addFields: {
+                    totalPaid: { $sum: "$payments.amount" },
+                    pendingAmount: { $subtract: ["$estimatedPayment", { $sum: "$payments.amount" }] }
+                }
+            })
+
+            if (paymentState === "fully paid") {
+                pipeline.push({ $match: { $expr: { $eq: ["$pendingAmount", 0] } } })
+            } else if (paymentState === "partly paid") {
+                pipeline.push({ $match: { $expr: { $and: [{ $gt: ["$totalPaid", 0] }, { $gt: ["$pendingAmount", 0] }] } } })
+            } else if (paymentState === "unpaid") {
+                pipeline.push({ $match: { $expr: { $eq: ["$totalPaid", 0] } } })
+            }
+        }
+
+        pipeline.push({
+            $lookup: {
+                from: "clients",
+                localField: "clientId",
+                foreignField: "_id",
+                as: "client"
+            }
+        })
+        pipeline.push({ $unwind: { path: "$client", preserveNullAndEmptyArrays: true } })
+
+        pipeline.push({
+            $lookup: {
+                from: "workDates",
+                localField: "_id",
+                foreignField: "workId",
+                as: "dates"
+            }
+        })
+        pipeline.push({
+            $addFields: {
+                latestChosenDate: { $max: "$dates.chosenDates" }
+            }
+        })
+
+        pipeline.push({ $sort: { latestChosenDate: -1 } })
+
+        const projection: any = {
+            clientName: "$client.name",
+            clientPhone: "$client.phone",
+            description: 1,
+            status: 1,
+            estimatedPayment: 1
+        }
+
+        pipeline.push({ $project: projection })
+
+        const works = await Work.aggregate(pipeline)
+        return res.status(200).json(works)
 
     } catch (err: any) {
         next(err)

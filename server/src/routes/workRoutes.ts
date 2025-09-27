@@ -9,6 +9,7 @@ router.post("/work", workController.createWork)
 router.get("/work/:id", workController.getWork)
 router.delete("/work/:id", workController.deleteWork)
 
+router.get("/works", workController.getAllWorks)
 router.get("/works/pending-payments", workController.getPendingPaymentWorks)
 
 export default router
