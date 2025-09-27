@@ -5,8 +5,9 @@ dotenv.config()
 import cors from "cors"
 import connectDB from "./config/db"
 import routes from "./routes"
+import authRoutes from "./routes/authRoutes"
+import { authenticate } from "./middlewares/authMiddleware"
 
-dotenv.config()
 connectDB()
 
 const app: Express = express()
@@ -18,7 +19,8 @@ app.get("/", (req: Request, res: Response) => {
 	res.send("Welcome to workmate")
 })
 
-app.use("/api", routes)
+app.use("/auth", authRoutes)
+app.use("/api",authenticate, routes)
 
 // global error handler
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
