@@ -8,7 +8,7 @@ export interface PaymentDocument extends Document {
 
 const paymentSchema = new Schema<PaymentDocument>(
     {
-        workId: { type: Schema.Types.ObjectId, ref: "work", required: true },
+        workId: { type: Schema.Types.ObjectId, ref: "work", required: true, index: true },
         amount: { type: Number, required: true },
         date: { type: Date, default: Date.now }
     },

@@ -8,7 +8,7 @@ export interface WorkDatesDocument extends Document {
 
 const workDatesSchema = new Schema<WorkDatesDocument>(
     {
-        workId: { type: Schema.Types.ObjectId, ref: "work", required: true },
+        workId: { type: Schema.Types.ObjectId, ref: "work", required: true, index: true },
         deadline: { type: Date },
         chosenDates: { type: [Date], default: [] }
     },
