@@ -20,7 +20,7 @@ app.get("/", (req: Request, res: Response) => {
 })
 
 app.use("/auth", authRoutes)
-app.use("/api",authenticate, routes)
+app.use("/api", authenticate, routes)
 
 // global error handler
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {

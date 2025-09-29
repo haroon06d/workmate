@@ -15,6 +15,7 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
 
         const existing = await User
             .findOne({ phone })
+            .select({ _id: 1 })
             .lean()
             .exec()
 
@@ -24,12 +25,11 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
 
         const user = await User.create({ name, phone })
 
-        const pin = generatePinFromPhone(phone, PIN_SECRET)
+        generatePinFromPhone(phone, PIN_SECRET)
 
         return res.status(201).json({
             message: "User created successfully",
             user: { id: user._id, name: user.name, phone: user.phone },
-            pin
         })
 
     } catch (err: any) {
@@ -46,6 +46,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 
         const user = await User
             .findOne({ phone })
+            .select({ _id: 1 })
             .lean()
             .exec()
 
