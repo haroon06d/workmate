@@ -60,13 +60,15 @@ export const createWork = async (req: Request, res: Response, next: any) => {
 
         if (amount !== undefined) {
             if (Array.isArray(amount)) {
-                for (const amt of amount) {
-                    const payment = new Payment({
-                        workId: newWork._id,
-                        amount: amt
-                    })
-                    await payment.save()
-                }
+                const bulkOps = amount.map(amt => ({
+                    insertOne: {
+                        document: {
+                            workId: newWork._id,
+                            amount: amt
+                        }
+                    }
+                }))
+                await Payment.bulkWrite(bulkOps)
             } else {
                 const payment = new Payment({
                     workId: newWork._id,
