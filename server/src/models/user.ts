@@ -7,7 +7,7 @@ export interface UserDocument extends Document {
 
 const userSchema = new Schema<UserDocument>({
 	name: { type: String, required: true, trim: true },
-	phone: { type: String, required: true, trim: true }
+	phone: { type: String, required: true, trim: true, index: true }
 }, { versionKey: false })
 
 export const User = mongoose.model<UserDocument>('user', userSchema, 'users')

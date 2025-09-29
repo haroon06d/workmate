@@ -11,7 +11,7 @@ export interface BusinessDocument extends Document {
 
 const businessSchema = new Schema<BusinessDocument>(
     {
-        userId: { type: Schema.Types.ObjectId, ref: "user", required: true },
+        userId: { type: Schema.Types.ObjectId, ref: "user", required: true, index: true },
         name: { type: String, required: true, trim: true },
         gstNumber: { type: String, trim: true },
         address: { type: String, trim: true }

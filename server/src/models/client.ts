@@ -10,7 +10,7 @@ const clientSchema = new Schema<ClientDocument>(
     {
         businessId: { type: Schema.Types.ObjectId, ref: "business", required: true },
         name: { type: String, required: true, trim: true },
-        phone: { type: String, required: true, trim: true },
+        phone: { type: String, required: true, trim: true, index: true },
     },
     { versionKey: false }
 )
