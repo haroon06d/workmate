@@ -9,4 +9,4 @@ router.use("/", userRoutes)
 router.use("/", businessRoutes)
 router.use("/", workRoutes)
 
-export default router 
+export default router
